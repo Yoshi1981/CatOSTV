@@ -18,6 +18,7 @@ max=$(brightnessctl max)
 percent=$(( current * 100 / max ))
 
 notify-send \
+  -a "brightness-osd" \
   -t 2222 \
   -h string:x-canonical-private-synchronous:catostv-brightness-nid \
   -h int:value:"$percent" \

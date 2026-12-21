@@ -733,6 +733,11 @@ pub fn plan(cfg: &InstallConfig) -> Result<Plan> {
             "Installing packages",
             true,
             vec![
+                Op::try_run(Cmd::new("sed").args([
+                    "-i",
+                    "s/^#ParallelDownloads.*/ParallelDownloads = 5/",
+                    "/etc/pacman.conf",
+          ])),
                 Op::Stream(pacstrap),
                 // Packages a newer release (taken by "Checking for updates")
                 // needs beyond this ISO's list.

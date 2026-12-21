@@ -281,8 +281,10 @@ fn archive_day_exists(r: &mut dyn Runner, date: &str) -> bool {
 pub fn prepare_live(r: &mut dyn Runner) -> Prepared {
     use crate::install::{LIVE_BIN_DIR, OVERLAY_DIR, reflector_cmd};
     let ok = |o: &crate::Result<crate::process::Output>| o.as_ref().is_ok_and(|o| o.success());
-    let pin =
-        |date: &str| std::fs::write("/etc/pacman.d/mirrorlist", archive_mirrorlist(date)).is_ok();
+
+    // Always rank fast current mirrors instead of pinning to Arch Linux Archive.
+    let _ = r.run(&reflector_cmd());
+
     let conf = std::fs::read_to_string(format!("{OVERLAY_DIR}{CONFIG}")).unwrap_or_default();
     let keyring = format!("{OVERLAY_DIR}{KEYRING}");
     let dir = Path::new("/tmp/catostv-release");
@@ -291,7 +293,7 @@ pub fn prepare_live(r: &mut dyn Runner) -> Prepared {
         _ => Err("updates aren't set up in this ISO".into()),
     };
     let why = match release {
-        Ok(m) if archive_day_exists(r, &m.archive_date) && pin(&m.archive_date) => {
+        Ok(m) => {
             if !newer(&m.version, crate::env::version()) {
                 return Prepared::Release(m.archive_date, None);
             }
@@ -324,19 +326,10 @@ pub fn prepare_live(r: &mut dyn Runner) -> Prepared {
                 ])));
             let _ = std::fs::remove_file(pkg);
             let _ = std::fs::remove_dir_all(stage);
-            // Not swapped: the ISO's own files, still on the release's day.
             return Prepared::Release(m.archive_date, swapped.then_some(m.version));
         }
-        Ok(m) => format!("no archive snapshot for {}", m.archive_date),
         Err(e) => e,
     };
-    let iso_date = std::fs::read_to_string(LIVE_ARCHIVE_DATE)
-        .map(|s| s.trim().to_string())
-        .unwrap_or_default();
-    if is_archive_date(&iso_date) && archive_day_exists(r, &iso_date) && pin(&iso_date) {
-        return Prepared::IsoDate(iso_date, why);
-    }
-    let _ = r.run(&reflector_cmd());
     Prepared::Mirrors(why)
 }
 

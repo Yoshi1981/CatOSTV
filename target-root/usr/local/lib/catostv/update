@@ -134,15 +134,29 @@ def main():
     except OSError:
         pass
 
-    state("running", "Updating system packages")
-    backup = MIRRORLIST + ".catostv-backup"
-    if not os.path.exists(backup) and os.path.exists(MIRRORLIST):
-        shutil.copy2(MIRRORLIST, backup)
-    with open(MIRRORLIST, "w") as f:
-        f.write(f"# CatosTV {version}: packages as of {date} (Arch Linux Archive).\n"
-                f"# Your previous list: {backup}\n"
-                f"Server = https://archive.archlinux.org/repos/{date}/$repo/os/$arch\n")
-    run(["pacman", "-Syyuu", "--needed", "--noconfirm"] + wanted, "Updating the system packages failed")
+        state("running", "Updating system packages")
+    # Enable parallel downloads in pacman.conf before running pacman
+    if os.path.exists("/etc/pacman.conf"):
+        with open("/etc/pacman.conf") as f:
+            conf = f.read()
+        if re.search(r"^#ParallelDownloads", conf, re.M):
+            conf = re.sub(r"^#ParallelDownloads.*", "ParallelDownloads = 5", conf, flags=re.M)
+            with open("/etc/pacman.conf", "w") as f:
+                f.write(conf)
+        elif not re.search(r"^ParallelDownloads", conf, re.M):
+            conf = re.sub(r"^\[options\]", "[options]\nParallelDownloads = 5", conf, count=1, flags=re.M)
+            with open("/etc/pacman.conf", "w") as f:
+                f.write(conf)
+
+    # Replace old Arch Linux Archive pin with fast current mirrors if still present
+    if os.path.exists(MIRRORLIST) and "archive.archlinux.org" in open(MIRRORLIST).read():
+        subprocess.run([
+            "reflector", "--protocol", "https", "--age", "24",
+            "--latest", "40", "--fastest", "12", "--threads", "8",
+            "--download-timeout", "4", "--sort", "rate", "--save", MIRRORLIST
+        ])
+
+    run(["pacman", "-Syu", "--needed", "--noconfirm"] + wanted, "Updating the system packages failed")
 
     state("running", f"Installing CatosTV {version}")
     for b in sorted(os.listdir(f"{stage}/bin")):

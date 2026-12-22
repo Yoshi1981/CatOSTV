@@ -151,6 +151,7 @@ usbutils
 mesa
 nano
 git
+git-lfs
 wget
 ntfs-3g
 ntfsprogs

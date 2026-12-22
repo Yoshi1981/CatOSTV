@@ -147,6 +147,7 @@ pub const BASE_PACKAGES: &[&str] = &[
     "flatpak",
     "waydroid",
     "git",
+    "git-lfs",
     "lzip",
     "kdeconnect",
     // Icon theme for app icons (SVG, rasterised with rsvg-convert)

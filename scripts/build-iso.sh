@@ -146,6 +146,8 @@ greetd
 greetd-agreety
 labwc
 xorg-xwayland
+libdex
+usbutils
 mesa
 nano
 git

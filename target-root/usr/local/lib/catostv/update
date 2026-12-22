@@ -140,11 +140,11 @@ def main():
         with open("/etc/pacman.conf") as f:
             conf = f.read()
         if re.search(r"^#ParallelDownloads", conf, re.M):
-            conf = re.sub(r"^#ParallelDownloads.*", "ParallelDownloads = 5", conf, flags=re.M)
+            conf = re.sub(r"^#ParallelDownloads.*", "ParallelDownloads = 8", conf, flags=re.M)
             with open("/etc/pacman.conf", "w") as f:
                 f.write(conf)
         elif not re.search(r"^ParallelDownloads", conf, re.M):
-            conf = re.sub(r"^\[options\]", "[options]\nParallelDownloads = 5", conf, count=1, flags=re.M)
+            conf = re.sub(r"^\[options\]", "[options]\nParallelDownloads = 8", conf, count=1, flags=re.M)
             with open("/etc/pacman.conf", "w") as f:
                 f.write(conf)
 

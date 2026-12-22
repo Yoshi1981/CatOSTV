@@ -81,6 +81,8 @@ pub const BASE_PACKAGES: &[&str] = &[
     "linux",
     "linux-headers",
     "linux-firmware",
+    "usbutils",
+    "libdex",
     "ntfs-3g",
     "ntfsprogs",
     "nano",

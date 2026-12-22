@@ -737,7 +737,7 @@ pub fn plan(cfg: &InstallConfig) -> Result<Plan> {
             vec![
                 Op::try_run(Cmd::new("sed").args([
                     "-i",
-                    "s/^#ParallelDownloads.*/ParallelDownloads = 5/",
+                    "s/^#ParallelDownloads.*/ParallelDownloads = 8/",
                     "/etc/pacman.conf",
           ])),
                 Op::Stream(pacstrap),

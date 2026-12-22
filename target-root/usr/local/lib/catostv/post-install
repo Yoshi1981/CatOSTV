@@ -22,9 +22,9 @@ systemd-hwdb update 2>/dev/null || true
 # inside the installer's chroot the new system's first boot applies it.
 if [[ -f /etc/pacman.conf ]]; then
   if grep -q '^#ParallelDownloads' /etc/pacman.conf; then
-    sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 5/' /etc/pacman.conf || true
+    sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 8/' /etc/pacman.conf || true
   elif ! grep -q '^ParallelDownloads' /etc/pacman.conf; then
-    sed -i '/^\[options\]/a ParallelDownloads = 5' /etc/pacman.conf || true
+    sed -i '/^\[options\]/a ParallelDownloads = 8' /etc/pacman.conf || true
   fi
 fi
 if ! systemd-detect-virt --chroot >/dev/null 2>&1; then

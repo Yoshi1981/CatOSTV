@@ -2078,4 +2078,21 @@ mod tests {
             "{runs:#?}"
         );
     }
+
+    #[test]
+    fn parallel_downloads_are_enabled_for_pacstrap_and_target() {
+        let text = render(&plan(&cfg("/dev/vda")).unwrap());
+        let sed = text
+            .find("sed -i s/^#\\?ParallelDownloads.*/ParallelDownloads = 8/ /etc/pacman.conf")
+            .expect("pacstrap enables ParallelDownloads in live pacman.conf");
+        let pacstrap = text.find("$ pacstrap").unwrap();
+        assert!(sed < pacstrap, "ParallelDownloads must be set before pacstrap");
+
+        let post_install =
+            include_str!("../../../target-root/usr/local/lib/catostv/post-install");
+        assert!(
+            post_install.contains("ParallelDownloads = 8"),
+            "post-install configures ParallelDownloads on installed systems"
+        );
+    }
 }
